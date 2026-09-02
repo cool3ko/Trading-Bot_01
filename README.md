@@ -37,6 +37,6 @@ cp .env.example .env   # then fill in your API key
 ./venv/bin/python -m pytest tests/ -v
 ```
 
-## Status
+## Data source
 
-`src/tradingbot/data_fetcher.py` is not yet wired up to a real data provider — see the `TODO`s in that file. Everything else (strategies, backtester, CLI) is complete and tested against synthetic data.
+[Massive](https://massive.com)'s Stocks REST API (Custom Bars / OHLC aggregates endpoint), adjusted daily closes.
