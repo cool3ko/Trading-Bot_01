@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--strategy", choices=STRATEGIES.keys(), default="ma_crossover")
     parser.add_argument("--capital", type=float, default=10_000.0)
     parser.add_argument("--plot", action="store_true", help="Show the equity curve chart")
+    parser.add_argument("--save-plot", metavar="PATH", help="Save the equity curve chart to a PNG file")
     args = parser.parse_args()
 
     prices_df = fetch_daily_prices(args.symbol, args.start, args.end)
@@ -40,10 +41,13 @@ def main():
     print(f"Win rate:      {result.win_rate:.2%}")
     print(f"Num trades:    {result.num_trades}")
 
-    if args.plot:
+    if args.plot or args.save_plot:
         result.equity_curve.plot(title=f"{args.symbol} - {args.strategy} equity curve")
         plt.ylabel("Portfolio value ($)")
-        plt.show()
+        if args.save_plot:
+            plt.savefig(args.save_plot, dpi=150, bbox_inches="tight")
+        if args.plot:
+            plt.show()
 
 
 if __name__ == "__main__":
