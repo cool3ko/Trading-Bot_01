@@ -33,7 +33,15 @@ def fetch_daily_prices(symbol: str, start_date: str, end_date: str) -> pd.DataFr
         params={"adjusted": "true", "sort": "asc", "limit": 50000, "apiKey": API_KEY},
         timeout=10,
     )
-    response.raise_for_status()
+    if not response.ok:
+        # Raise the API's own message (e.g. "Your plan doesn't include this data
+        # timeframe") rather than requests' default, which prints the full URL
+        # including the API key
+        try:
+            message = response.json().get("message", response.reason)
+        except ValueError:
+            message = response.reason
+        raise RuntimeError(f"Price request for {symbol} failed ({response.status_code}): {message}")
     payload = response.json()
 
     results = payload.get("results", [])

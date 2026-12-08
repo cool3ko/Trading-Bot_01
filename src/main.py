@@ -3,6 +3,7 @@ Entry point: fetch historical prices, run a strategy through the backtester,
 print the results, and plot the equity curve.
 """
 import argparse
+from datetime import date, timedelta
 
 import matplotlib.pyplot as plt
 
@@ -19,13 +20,16 @@ STRATEGIES = {
 def main():
     parser = argparse.ArgumentParser(description="Backtest a trading strategy on historical prices.")
     parser.add_argument("symbol", help="Ticker symbol, e.g. AAPL")
-    parser.add_argument("--start", default="2023-01-01")
-    parser.add_argument("--end", default="2024-01-01")
+    # Default to the last year: the free data plan only covers about two years back
+    today = date.today()
+    parser.add_argument("--start", default=str(today - timedelta(days=365)))
+    parser.add_argument("--end", default=str(today))
     parser.add_argument("--strategy", choices=STRATEGIES.keys(), default="ma_crossover")
     parser.add_argument("--capital", type=float, default=10_000.0)
     parser.add_argument("--plot", action="store_true", help="Show the equity curve chart")
     parser.add_argument("--save-plot", metavar="PATH", help="Save the equity curve chart to a PNG file")
     args = parser.parse_args()
+
 
     prices_df = fetch_daily_prices(args.symbol, args.start, args.end)
     prices = prices_df["close"]
